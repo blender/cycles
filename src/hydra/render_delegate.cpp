@@ -68,6 +68,9 @@ SessionParams GetSessionParams(const HdRenderSettingsMap &settings)
   SessionParams params;
   params.threads = 0;
   params.background = false;
+  /* Tiles are written to disk and merged at the end, which this session does not
+   * handle. */
+  params.use_auto_tile = false;
   params.use_resolution_divider = false;
 
   HdRenderSettingsMap::const_iterator it;
