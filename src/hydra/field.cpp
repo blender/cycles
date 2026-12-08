@@ -8,6 +8,8 @@
 
 #include "util/log.h"
 
+#include <exception>
+
 #ifdef WITH_OPENVDB
 #  include "hydra/session.h"
 #  include "scene/image_vdb.h"
@@ -29,6 +31,7 @@ class HdCyclesVolumeLoader : public VDBImageLoader {
     /* Disable delay loading and file copying, this has poor performance on network drives. */
     const bool delay_load = false;
     try {
+      openvdb::initialize();
       openvdb::io::File file(filePath);
 #  ifdef OPENVDB_USE_DELAYED_LOADING
       file.setCopyMaxBytes(0);
@@ -37,11 +40,13 @@ class HdCyclesVolumeLoader : public VDBImageLoader {
         grid = file.readGrid(gridName);
       }
     }
-    catch (const openvdb::IoError &e) {
-      LOG_ERROR << "Error loading OpenVDB file: " << e.what();
+    catch (const std::exception &e) {
+      LOG_ERROR << "Error loading OpenVDB file '" << filePath << "', grid '" << gridName
+                << "': " << e.what();
     }
     catch (...) {
-      LOG_ERROR << "Error loading OpenVDB file: Unknown error";
+      LOG_ERROR << "Error loading OpenVDB file '" << filePath << "', grid '" << gridName
+                << "': Unknown non-standard exception";
     }
   }
 };
