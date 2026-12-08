@@ -11,7 +11,10 @@
 #include "scene/geometry.h"
 #include "scene/object.h"
 #include "scene/scene.h"
+#include "scene/volume.h"
 #include "util/hash.h"
+
+#include <type_traits>
 
 #include <pxr/imaging/hd/materialBindingSchema.h>
 #include <pxr/imaging/hd/materialBindingsSchema.h>
@@ -92,6 +95,10 @@ void HdCyclesGeometry<Base, CyclesBase>::Sync(HdSceneDelegate *sceneDelegate,
     array<Node *> usedShaders(1);
     if (material && material->GetCyclesShader()) {
       usedShaders[0] = material->GetCyclesShader();
+    }
+    else if constexpr (std::is_same_v<CyclesBase, Volume>) {
+      /* Volumes need a shader with a volume closure. */
+      usedShaders[0] = lock.scene->default_volume;
     }
     else {
       usedShaders[0] = lock.scene->default_surface;
