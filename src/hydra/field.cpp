@@ -29,14 +29,18 @@ class HdCyclesVolumeLoader : public VDBImageLoader {
       : VDBImageLoader(gridName)
   {
     /* Disable delay loading and file copying, this has poor performance on network drives. */
-    const bool delay_load = false;
     try {
       openvdb::initialize();
       openvdb::io::File file(filePath);
 #  ifdef OPENVDB_USE_DELAYED_LOADING
       file.setCopyMaxBytes(0);
 #  endif
-      if (file.open(delay_load)) {
+#  if OPENVDB_LIBRARY_MAJOR_VERSION_NUMBER >= 14
+      const bool file_opened = file.open();
+#  else
+      const bool file_opened = file.open(false);
+#  endif
+      if (file_opened) {
         grid = file.readGrid(gridName);
       }
     }
