@@ -9,6 +9,8 @@
 
 #include "util/unique_ptr.h"
 
+#include <string>
+
 #include <pxr/imaging/hd/material.h>
 #include <pxr/imaging/hd/materialNetworkSchema.h>
 #include <pxr/imaging/hd/materialNodeParameterSchema.h>
@@ -56,5 +58,8 @@ class HdCyclesMaterial final : public PXR_NS::HdMaterial {
   CCL_NS::Shader *_shader = nullptr;
   std::unordered_map<PXR_NS::SdfPath, NodeDesc, PXR_NS::SdfPath::Hash> _nodes;
 };
+
+/* USD property names cannot contain '.', so replace '.' with '_'. */
+std::string SanitizeName(const std::string &name);
 
 HDCYCLES_NAMESPACE_CLOSE_SCOPE

@@ -20,6 +20,8 @@
 #include <pxr/imaging/hd/materialSchema.h>
 #include <pxr/imaging/hd/sceneDelegate.h>
 
+#include <algorithm>
+
 HDCYCLES_NAMESPACE_OPEN_SCOPE
 
 /* Normalize a material network node name to a full SdfPath. The schema may
@@ -34,6 +36,14 @@ static SdfPath MaterialNodeNameToSdfPath(const TfToken &nodeName)
     return SdfPath(s);
   }
   return SdfPath::AbsoluteRootPath().AppendChild(nodeName);
+}
+
+/* USD property names cannot contain '.', so replace '.' with '_'. */
+std::string SanitizeName(const std::string &name)
+{
+  std::string sanitized = name;
+  std::replace(sanitized.begin(), sanitized.end(), '.', '_');
+  return sanitized;
 }
 
 // clang-format off
@@ -319,7 +329,10 @@ void HdCyclesMaterial::UpdateParameters(NodeDesc &nodeDesc,
     /* Find the input to write the parameter value to. */
     const SocketType *input = nullptr;
     for (const SocketType &socket : nodeDesc.node->type->inputs) {
-      if (string_iequals(socket.name.string(), inputName) || socket.ui_name == inputName) {
+      std::string sanitizedName = SanitizeName(socket.name.string());
+      if (string_iequals(socket.name.string(), inputName) ||
+          string_iequals(sanitizedName, inputName) || socket.ui_name == inputName)
+      {
         input = &socket;
         break;
       }

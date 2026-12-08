@@ -1,0 +1,34 @@
+{
+    "Plugins": [
+        {
+            "Info": {
+                "Types": {
+                    "HdCyclesPlugin": {
+                        "bases": [
+                            "HdRendererPlugin"
+                        ],
+                        "displayName": "Cycles",
+                        "priority": 0
+                    },
+                    "SdrCyclesDiscoveryPlugin": {
+                        "bases": [
+                            "SdrDiscoveryPlugin"
+                        ],
+                        "displayName": "Cycles Shader Node Discovery"
+                    },
+                    "SdrCyclesParserPlugin": {
+                        "bases": [
+                            "SdrParserPlugin"
+                        ],
+                        "displayName": "Cycles Shader Node Parser"
+                    }
+                }
+            },
+            "LibraryPath": "@PLUG_INFO_LIBRARY_PATH@/hdCycles@CMAKE_SHARED_LIBRARY_SUFFIX@",
+            "Name": "hdCycles",
+            "ResourcePath": "@PLUG_INFO_RESOURCE_PATH@",
+            "Root": "@PLUG_INFO_ROOT@",
+            "Type": "library"
+        }
+    ]
+}
