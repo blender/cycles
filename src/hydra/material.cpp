@@ -221,6 +221,17 @@ TfStaticData<UsdToCycles> sUsdToCyles;
 
 }  // namespace
 
+/* Find a node output by name, ignoring case as is done for inputs. */
+static ShaderOutput *FindOutput(ShaderNode *node, const std::string &name)
+{
+  for (ShaderOutput *out : node->outputs) {
+    if (string_iequals(out->socket_type.name.string(), name)) {
+      return out;
+    }
+  }
+  return nullptr;
+}
+
 static void AddInstanceIdAOV(ShaderGraph *graph)
 {
   /* Instance AOV is provided for every network, to make picking work. */
@@ -467,13 +478,7 @@ void HdCyclesMaterial::UpdateConnections(NodeDesc &nodeDesc,
                                        outputMapping->parameterName(upstreamOutputName, input) :
                                        upstreamOutputName.GetString();
 
-    ShaderOutput *output = nullptr;
-    for (ShaderOutput *out : srcNodeIt->second.node->outputs) {
-      if (string_iequals(out->socket_type.name.string(), outputName)) {
-        output = out;
-        break;
-      }
-    }
+    ShaderOutput *const output = FindOutput(srcNodeIt->second.node, outputName);
 
     if (!output) {
       TF_WARN("Ignoring connection from '%s.%s' to '%s.%s', output '%s' was not found",
@@ -627,7 +632,7 @@ unique_ptr<ShaderGraph> HdCyclesMaterial::BuildShaderGraph(HdMaterialNetworkSche
       continue;
     }
 
-    ShaderOutput *const output = outputName ? node->output(outputName) : nullptr;
+    ShaderOutput *const output = outputName ? FindOutput(node, outputName) : nullptr;
     if (!output) {
       TF_WARN("Could not find terminal output '%s.%s'",
                        upstreamNodePath.GetText(),
