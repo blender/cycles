@@ -69,7 +69,8 @@ float sky_radiance_internal(float config[9], float theta, float gamma)
 
   float expM = exp(config[4] * gamma);
   float rayM = cgamma * cgamma;
-  float mieM = (1.0 + rayM) / pow((1.0 + config[8] * config[8] - 2.0 * config[8] * cgamma), 1.5);
+  float mieBase = 1.0 + config[8] * config[8] - 2.0 * config[8] * cgamma;
+  float mieM = (1.0 + rayM) / (mieBase * sqrt(mieBase));
   float zenith = sqrt(ctheta);
 
   return (1.0 + config[0] * exp(config[1] / (ctheta + 0.01))) *
